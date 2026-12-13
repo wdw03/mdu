@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+_tmp_audio/
+.DS_Store
