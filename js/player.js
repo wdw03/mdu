@@ -1,17 +1,28 @@
 // Video Classroom Player Controller (Synced Canvas + Hindi Audio + 3D Orbit + Paper Switcher + Export)
 (function () {
-  const PAPERS = {
-    "java2022": window.EXAM_QUESTIONS_JAVA_2022 || [],
-    "2022": window.EXAM_QUESTIONS_2022 || [],
-    "2025": window.EXAM_QUESTIONS || [],
+  const SUBJECT_PAPERS = {
+    chem: [
+      { key: "c25", label: "Dec '25 (28)", data: window.EXAM_CHEM_DEC2025 || [], badge: "B.TECH CHEM • CODE C-003103 • DEC 2025", title: "Chemistry (CHU-141-V / BSC-102)" },
+      { key: "c24", label: "May '24 (20)", data: window.EXAM_CHEM_MAY2024 || [], badge: "B.TECH CHEM • CODE C-007202 • MAY 2024", title: "Chemistry (BSC-102)" },
+      { key: "cbsc", label: "BSC-102 (16)", data: window.EXAM_CHEM_BSC102 || [], badge: "B.TECH CHEM • BSC-102 / BSCH-102", title: "Chemistry (BSC-102 / BSCH-102)" },
+    ],
+    java: [
+      { key: "java2022", label: "Dec '22 (21)", data: window.EXAM_QUESTIONS_JAVA_2022 || [], badge: "MDU BCA 6TH SEM • PAPER 97692 • DEC 2022", title: "OOP Using Java (BCA-307)" },
+    ],
+    cg: [
+      { key: "2022", label: "Dec '22 (24)", data: window.EXAM_QUESTIONS_2022 || [], badge: "MDU BCA 5TH SEM • PAPER 97678 • DEC 2022", title: "Computer Graphics (BCA-302)" },
+      { key: "2025", label: "Dec '25 (23)", data: window.EXAM_QUESTIONS || [], badge: "MDU BCA 5TH SEM • PAPER 97678 • DEC 2025", title: "Computer Graphics (BCA-302)" },
+    ],
   };
-  let activePaper = PAPERS["java2022"].length ? "java2022" : (PAPERS["2022"].length ? "2022" : "2025");
-  let questions = PAPERS[activePaper];
+  let activeSubject = "chem";
+  let activePaper = "c25";
+  let questions = (SUBJECT_PAPERS.chem[0].data.length ? SUBJECT_PAPERS.chem[0].data : SUBJECT_PAPERS.java[0].data);
 
   const canvas = document.getElementById("videoCanvas");
   const ctx = canvas.getContext("2d");
   const audio = document.getElementById("voiceAudio");
-  const paperTabs = document.querySelectorAll(".paper-tab");
+  const subjTabs = document.querySelectorAll(".subj-tab");
+  const paperTabsWrap = document.getElementById("paperTabs");
 
   const playlistEl = document.getElementById("playlist");
   const searchInput = document.getElementById("searchInput");
@@ -229,7 +240,7 @@
       const tVisual = audio.paused ? idleAnimTime : tAudio;
 
       window.R3D.drawStudioBg(ctx, 1280, 720, tVisual);
-      const sceneFn = window.VIDEO_SCENES && window.VIDEO_SCENES[q.id];
+      const sceneFn = window.VIDEO_SCENES && (window.VIDEO_SCENES[q.scene] || window.VIDEO_SCENES[q.id]);
       if (sceneFn) {
         try {
           sceneFn(ctx, tVisual, segIdx, segP, lab);
@@ -399,37 +410,43 @@
     }
   });
 
-  // Paper Switcher
+  // Subject & Paper Switcher
   const subjectTitleEl = document.getElementById("subjectTitle");
   const paperBadgeEl = document.getElementById("paperBadge");
-  function updatePaperMeta(year) {
-    if (!subjectTitleEl || !paperBadgeEl) return;
-    if (year === "java2022") {
-      paperBadgeEl.textContent = "MDU BCA 6TH SEM • PAPER 97692 • DEC 2022";
-      subjectTitleEl.textContent = "OOP Using Java (BCA-307)";
-    } else {
-      paperBadgeEl.textContent = `MDU BCA 5TH SEM • PAPER 97678 • DEC ${year}`;
-      subjectTitleEl.textContent = "Computer Graphics (BCA-302)";
-    }
+
+  function renderPaperTabs() {
+    if (!paperTabsWrap) return;
+    paperTabsWrap.innerHTML = "";
+    const list = SUBJECT_PAPERS[activeSubject] || [];
+    list.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.className = "paper-tab" + (p.key === activePaper ? " active" : "");
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => switchPaper(activeSubject, p.key));
+      paperTabsWrap.appendChild(btn);
+    });
   }
-  function switchPaper(year) {
-    if (!PAPERS[year] || !PAPERS[year].length) return;
-    activePaper = year;
-    questions = PAPERS[year];
-    paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === year));
-    updatePaperMeta(year);
+
+  function switchPaper(subj, paperKey) {
+    const list = SUBJECT_PAPERS[subj] || [];
+    const found = list.find((p) => p.key === paperKey) || list[0];
+    if (!found || !found.data.length) return;
+    activeSubject = subj;
+    activePaper = found.key;
+    questions = found.data;
+    subjTabs.forEach((b) => b.classList.toggle("active", b.dataset.subj === subj));
+    if (paperBadgeEl) paperBadgeEl.textContent = found.badge;
+    if (subjectTitleEl) subjectTitleEl.textContent = found.title;
+    renderPaperTabs();
     searchInput.value = "";
     renderPlaylist("");
     selectQuestion(0, false);
   }
-  paperTabs.forEach((btn) => btn.addEventListener("click", () => switchPaper(btn.dataset.paper)));
+  subjTabs.forEach((btn) => btn.addEventListener("click", () => switchPaper(btn.dataset.subj)));
 
   // Boot
-  paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === activePaper));
-  updatePaperMeta(activePaper);
+  switchPaper(activeSubject, activePaper);
   if (questions.length > 0) {
-    renderPlaylist();
-    selectQuestion(0, false);
     requestAnimationFrame(renderFrame);
   } else {
     qTitleEl.textContent = "Question data not loaded yet — run audio generator";
