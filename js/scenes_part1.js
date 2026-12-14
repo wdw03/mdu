@@ -660,8 +660,7 @@
     drawMonitor(ctx, 670, 125, 550, 385, "RANDOM (VECTOR) SCAN SYSTEM (CAD / Radar)", (sx, sy, sw, sh) => {
       const pts = [
         [sx + 130, sy + 260], [sx + 290, sy + 260], [sx + 290, sy + 145],
-        [sx + 130, sy + 145], [sx + 130, sy + 260], [sx + 115, sy + 145],
-        [sx + 210, sy + 75], [sx + 305, sy + 145], [sx + 290, sy + 145],
+        [sx + 210, sy + 75], [sx + 130, sy + 145], [sx + 130, sy + 260],
       ];
       ctx.save();
       ctx.strokeStyle = "#4ade80";
@@ -671,6 +670,7 @@
       ctx.beginPath();
       pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
       ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx + 130, sy + 145); ctx.lineTo(sx + 290, sy + 145); ctx.stroke();
 
       // Vector beam jumping directly along vertices
       const seg = Math.floor((t * 3) % (pts.length - 1));

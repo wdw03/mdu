@@ -2,63 +2,82 @@
 (function (global) {
   const {
     V3, project3D, renderMesh3D, makeCubeMesh, makeSphereMesh, makeTorusMesh,
-    makeHouse3DMesh, roundRect, drawLabelBadge, drawArrow, drawCRTCrossSection,
+    makeHouse3DMesh, makeGear3DMesh, roundRect, drawLabelBadge, drawArrow, drawCRTCrossSection,
     drawMonitor, drawPixelGrid, drawMatrix, drawVirtualCamera, drawLightBulb,
   } = global.R3D;
 
   const SCENES = global.VIDEO_SCENES = global.VIDEO_SCENES || {};
   const houseMesh = makeHouse3DMesh();
+  const gearMesh = makeGear3DMesh(10);
   const cubeMesh = makeCubeMesh(1.3, 1.3, 1.3);
   const sphereMesh = makeSphereMesh(0.9, 0.9, 0.9, 14, 22);
 
-  // d22_q1a: Random Scan System
+  // d22_q1a: Random Scan System (Compact Display File + Live Vector CRT + Crisp 3D CAD Output)
   SCENES.d22_q1a = function (ctx, t, segIdx, segP, lab) {
-    // Left: Display File commands list; Right: Random Scan Vector Monitor
-    roundRect(ctx, 70, 140, 440, 430, 16);
+    // 1. Compact Display File Card on Left
+    roundRect(ctx, 50, 145, 290, 390, 14);
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fill();
-    ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = "700 18px 'Inter', sans-serif"; ctx.fillStyle = "#86efac";
-    ctx.fillText("Refresh Display File (Commands)", 100, 185);
+    ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.font = "700 15px 'Inter', sans-serif"; ctx.fillStyle = "#86efac";
+    ctx.fillText("1. Refresh Display File", 72, 182);
 
     const cmds = [
-      "MOVE_TO (130, 260)",
-      "LINE_TO (290, 260)",
-      "LINE_TO (290, 145)",
-      "LINE_TO (130, 145)",
-      "LINE_TO (130, 260)",
-      "LINE_TO (210, 75)",
-      "LINE_TO (290, 145)",
+      "MOVE (100, 240)",
+      "LINE (260, 240)",
+      "LINE (260, 140)",
+      "LINE (180,  75)",
+      "LINE (100, 140)",
+      "LINE (100, 240)",
+      "ROTATE_CAD_GEAR",
     ];
-    const activeCmd = Math.floor((t * 2.5) % cmds.length);
-    ctx.font = "600 15px 'JetBrains Mono', monospace";
+    const activeCmd = Math.floor((Math.max(0, t) * 2.2) % cmds.length);
+    ctx.font = "600 13px 'JetBrains Mono', monospace";
     cmds.forEach((c, i) => {
       const act = i === activeCmd;
       if (act) {
-        ctx.fillStyle = "rgba(74, 222, 128, 0.2)";
-        ctx.fillRect(95, 212 + i * 44, 390, 34);
+        ctx.fillStyle = "rgba(74, 222, 128, 0.22)";
+        ctx.fillRect(66, 206 + i * 42, 258, 30);
       }
       ctx.fillStyle = act ? "#4ade80" : "#cbd5e1";
-      ctx.fillText(`${i + 1}. ${c}`, 108, 235 + i * 44);
+      ctx.fillText(`${i + 1}. ${c}`, 76, 226 + i * 42);
     });
 
-    drawArrow(ctx, 520, 355, 595, 355, "#4ade80", 3.5, 11);
+    drawArrow(ctx, 348, 340, 385, 340, "#4ade80", 3, 9);
 
-    drawMonitor(ctx, 605, 130, 600, 445, "Random / Vector Scan CRT (Zero Aliasing)", (sx, sy, sw, sh) => {
+    // 2. Live Vector CRT Tube in Middle
+    drawCRTCrossSection(ctx, 385, 195, 360, 290, Math.max(0, t), {
+      colorMode: false,
+      beamTargetY: Math.sin(t * 3.1) * 0.65,
+    });
+    drawLabelBadge(ctx, 435, 515, "2. Direct Vector Beam (CRT)", "#38bdf8");
+
+    drawArrow(ctx, 745, 340, 782, 340, "#4ade80", 3, 9);
+
+    // 3. Vector Monitor on Right showing crisp green CAD Gear + Vector House (clean!)
+    drawMonitor(ctx, 790, 135, 435, 405, "3. Random Scan Output (Zero Aliasing)", (sx, sy, sw, sh) => {
+      // Crisp 3D spinning CAD Gear wireframe in green
+      renderMesh3D(ctx, gearMesh, {
+        cx: sx + sw * 0.72, cy: sy + sh * 0.44, fov: 320, camDist: 4.8,
+        rx: 0.35, ry: 0.35 + Math.sin(t * 0.8) * 0.4 + lab.yaw, rz: t * 0.65, scale: 0.72,
+        wireframe: true, wireColor: "#4ade80",
+      });
+      // Clean Vector House outline (no stray diagonal line!)
       const pts = [
-        [sx + 180, sy + 300], [sx + 380, sy + 300], [sx + 380, sy + 170],
-        [sx + 180, sy + 170], [sx + 180, sy + 300], [sx + 280, sy + 85], [sx + 380, sy + 170],
+        [sx + 48, sy + 270], [sx + 188, sy + 270], [sx + 188, sy + 170],
+        [sx + 118, sy + 105], [sx + 48, sy + 170], [sx + 48, sy + 270],
       ];
       ctx.save();
-      ctx.strokeStyle = "#4ade80"; ctx.shadowColor = "#4ade80"; ctx.shadowBlur = 12; ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#4ade80"; ctx.shadowColor = "#4ade80"; ctx.shadowBlur = 12; ctx.lineWidth = 3;
       ctx.beginPath();
       pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
       ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx + 48, sy + 170); ctx.lineTo(sx + 188, sy + 170); ctx.stroke();
 
       const seg = activeCmd % (pts.length - 1);
-      const frac = (t * 2.5) % 1;
+      const frac = (Math.max(0, t) * 2.2) % 1;
       const bx = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * frac;
       const by = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * frac;
-      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
   };

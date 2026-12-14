@@ -535,20 +535,21 @@
     ctx.fill();
     ctx.restore();
 
-    ctx.font = "600 13px 'Inter', sans-serif";
+    const compact = w < 480;
+    ctx.font = compact ? "600 11px 'Inter', sans-serif" : "600 13px 'Inter', sans-serif";
     ctx.fillStyle = "#fdba74";
-    ctx.fillText("Heater & Cathode", x + 10, neckY - 36);
+    ctx.fillText(compact ? "Cathode" : "Heater & Cathode", x + 10, neckY - 36);
     drawArrow(ctx, x + 46, neckY - 28, x + 46, cy - 20, "#fdba74", 1.5, 6);
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText("Control Grid", x + 62, neckY + neckH + 34);
+    ctx.fillText(compact ? "Grid" : "Control Grid", compact ? x + 52 : x + 62, neckY + neckH + 34);
     drawArrow(ctx, x + 84, neckY + neckH + 20, x + 81, cy + 30, "#cbd5e1", 1.5, 6);
     ctx.fillStyle = "#7dd3fc";
-    ctx.fillText("Focusing Anodes", x + 128, neckY - 36);
-    drawArrow(ctx, x + 152, neckY - 28, x + 135, cy - 34, "#7dd3fc", 1.5, 6);
+    ctx.fillText(compact ? "Anodes" : "Focusing Anodes", compact ? x + 115 : x + 128, neckY - 36);
+    drawArrow(ctx, x + 145, neckY - 28, x + 135, cy - 34, "#7dd3fc", 1.5, 6);
     ctx.fillStyle = "#fbbf24";
-    ctx.fillText("Deflection Coils", x + neckW - 35, neckY + neckH + 34);
+    ctx.fillText(compact ? "Deflection Coils" : "Deflection Coils", compact ? x + neckW - 18 : x + neckW - 35, neckY + neckH + 34);
     ctx.fillStyle = colorMode ? "#fde047" : "#86efac";
-    ctx.fillText(colorMode ? "Shadow Mask & RGB Phosphor" : "Phosphor Screen", screenX - 155, y - 6);
+    ctx.fillText(colorMode ? "Shadow Mask & RGB Phosphor" : "Phosphor Screen", screenX - (compact ? 115 : 155), y - 6);
     ctx.restore();
   }
 
@@ -569,18 +570,21 @@
     const pad = 12;
     const sx = x + pad, sy = y + pad, sw = w - pad * 2, sh = h - pad * 2 - 14;
     ctx.save();
-    roundRect(ctx, sx, sy, sw, sh, 6);
-    ctx.clip();
-    ctx.fillStyle = "#020617";
-    ctx.fillRect(sx, sy, sw, sh);
-    drawScreenFn(sx, sy, sw, sh);
-    // Subtle glossy glass reflection diagonal
-    const gl = ctx.createLinearGradient(sx, sy, sx + sw * 0.6, sy + sh * 0.6);
-    gl.addColorStop(0, "rgba(255,255,255,0.06)");
-    gl.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gl;
-    ctx.fillRect(sx, sy, sw, sh);
-    ctx.restore();
+    try {
+      roundRect(ctx, sx, sy, sw, sh, 6);
+      ctx.clip();
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(sx, sy, sw, sh);
+      drawScreenFn(sx, sy, sw, sh);
+      // Subtle glossy glass reflection diagonal
+      const gl = ctx.createLinearGradient(sx, sy, sx + sw * 0.6, sy + sh * 0.6);
+      gl.addColorStop(0, "rgba(255,255,255,0.06)");
+      gl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gl;
+      ctx.fillRect(sx, sy, sw, sh);
+    } finally {
+      ctx.restore();
+    }
 
     ctx.fillStyle = "#22c55e";
     ctx.beginPath(); ctx.arc(x + w - 22, y + h - 11, 3.5, 0, Math.PI * 2); ctx.fill();

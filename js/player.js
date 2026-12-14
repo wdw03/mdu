@@ -213,12 +213,12 @@
   }
 
   function renderFrame(now) {
-    const dt = Math.min(0.05, (now - lastRaf) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - lastRaf) / 1000));
     lastRaf = now;
     if (!audio.paused) {
-      idleAnimTime = audio.currentTime;
+      idleAnimTime = Math.max(0, audio.currentTime || 0);
     } else {
-      idleAnimTime += dt * 0.65;
+      idleAnimTime = Math.max(0, idleAnimTime + dt * 0.65);
     }
 
     const q = questions[currentIdx];
