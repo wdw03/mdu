@@ -159,12 +159,12 @@
   function togglePlay(forcePlay = null) {
     const shouldPlay = forcePlay !== null ? forcePlay : audio.paused;
     if (shouldPlay) {
-      audio.play().then(() => {
-        bigPlayOverlay.classList.add("hidden");
-        playPauseBtn.textContent = "⏸ Pause";
-      }).catch(() => {
-        // Autoplay fallback
+      bigPlayOverlay.classList.add("hidden");
+      playPauseBtn.textContent = "⏸ Pause";
+      audio.play().catch((err) => {
+        console.warn("Audio play blocked or failed:", err);
         bigPlayOverlay.classList.remove("hidden");
+        playPauseBtn.textContent = "▶ Play";
       });
     } else {
       audio.pause();
@@ -230,7 +230,11 @@
       window.R3D.drawStudioBg(ctx, 1280, 720, tVisual);
       const sceneFn = window.VIDEO_SCENES && window.VIDEO_SCENES[q.id];
       if (sceneFn) {
-        sceneFn(ctx, tVisual, segIdx, segP, lab);
+        try {
+          sceneFn(ctx, tVisual, segIdx, segP, lab);
+        } catch (err) {
+          console.error("Scene render error for", q.id, err);
+        }
       }
       window.R3D.drawVideoHud(ctx, q, segIdx, segP, tVisual, !audio.paused);
     }

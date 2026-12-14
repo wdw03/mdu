@@ -2,7 +2,7 @@
 (function (global) {
   const {
     V3, project3D, renderMesh3D, makeCubeMesh, makeSphereMesh, makeHouse3DMesh,
-    roundRect, drawLabelBadge, drawArrow, drawMatrix, drawVirtualCamera, drawLightBulb,
+    roundRect, drawLabelBadge, drawArrow, drawMonitor, drawMatrix, drawVirtualCamera, drawLightBulb,
   } = global.R3D;
 
   const SCENES = global.VIDEO_SCENES = global.VIDEO_SCENES || {};

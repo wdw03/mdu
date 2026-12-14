@@ -132,13 +132,6 @@
     ctx.strokeStyle = stages[active].col;
     ctx.lineWidth = 2;
     ctx.stroke();
-    // Glowing animated tracer point moving along Hermite Curve
-    const uBead = (t * 0.35) % 1;
-    const u2 = uBead * uBead, u3 = u2 * uBead;
-    const bx = (2 * u3 - 3 * u2 + 1) * P1[0] + (-2 * u3 + 3 * u2) * P4[0] + (u3 - 2 * u2 + uBead) * R1[0] + (u3 - u2) * R4[0];
-    const by = (2 * u3 - 3 * u2 + 1) * P1[1] + (-2 * u3 + 3 * u2) * P4[1] + (u3 - 2 * u2 + uBead) * R1[1] + (u3 - u2) * R4[1];
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     if (active <= 1) {
