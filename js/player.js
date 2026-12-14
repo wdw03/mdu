@@ -1,10 +1,11 @@
 // Video Classroom Player Controller (Synced Canvas + Hindi Audio + 3D Orbit + Paper Switcher + Export)
 (function () {
   const PAPERS = {
+    "java2022": window.EXAM_QUESTIONS_JAVA_2022 || [],
     "2022": window.EXAM_QUESTIONS_2022 || [],
     "2025": window.EXAM_QUESTIONS || [],
   };
-  let activePaper = PAPERS["2022"].length ? "2022" : "2025";
+  let activePaper = PAPERS["java2022"].length ? "java2022" : (PAPERS["2022"].length ? "2022" : "2025");
   let questions = PAPERS[activePaper];
 
   const canvas = document.getElementById("videoCanvas");
@@ -399,11 +400,24 @@
   });
 
   // Paper Switcher
+  const subjectTitleEl = document.getElementById("subjectTitle");
+  const paperBadgeEl = document.getElementById("paperBadge");
+  function updatePaperMeta(year) {
+    if (!subjectTitleEl || !paperBadgeEl) return;
+    if (year === "java2022") {
+      paperBadgeEl.textContent = "MDU BCA 6TH SEM • PAPER 97692 • DEC 2022";
+      subjectTitleEl.textContent = "OOP Using Java (BCA-307)";
+    } else {
+      paperBadgeEl.textContent = `MDU BCA 5TH SEM • PAPER 97678 • DEC ${year}`;
+      subjectTitleEl.textContent = "Computer Graphics (BCA-302)";
+    }
+  }
   function switchPaper(year) {
     if (!PAPERS[year] || !PAPERS[year].length) return;
     activePaper = year;
     questions = PAPERS[year];
     paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === year));
+    updatePaperMeta(year);
     searchInput.value = "";
     renderPlaylist("");
     selectQuestion(0, false);
@@ -412,6 +426,7 @@
 
   // Boot
   paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === activePaper));
+  updatePaperMeta(activePaper);
   if (questions.length > 0) {
     renderPlaylist();
     selectQuestion(0, false);
