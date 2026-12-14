@@ -89,6 +89,31 @@ body {
   border-color: var(--accent);
 }
 
+.paper-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 14px 4px;
+}
+
+.paper-tab {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.paper-tab.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.18));
+  border-color: var(--accent);
+  color: #f8fafc;
+}
+
 .playlist {
   flex: 1;
   overflow-y: auto;
@@ -467,6 +492,17 @@ select.ctrl-select {
 
 .ans-block {
   margin-bottom: 18px;
+}
+
+.easy-example-box {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.10));
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+
+.easy-example-box h4 {
+  color: #6ee7b7 !important;
 }
 
 .ans-block h4 {

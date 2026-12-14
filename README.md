@@ -1,9 +1,9 @@
 # mdu
 
-MDU BCA 5th Semester (Old Scheme) — **Computer Graphics (Paper Code: 97678 / BCA-302, Dec 2025)** Interactive Hindi Video Classroom.
+MDU BCA 5th Semester — **Computer Graphics (Paper Code: 97678 / BCA-302)** Interactive Hindi Video Classroom (**Dec 2022 + Dec 2025 Papers**).
 
 ## Features
-- All **23 sub-questions** (Compulsory Q1(a–h) + Units I–IV) with 3D/2D animated canvas visualizations showing realistic components.
+- **All 47 sub-questions** across **Dec 2022 (24 Qs)** and **Dec 2025 (23 Qs)** with interactive 3D/2D animated canvas visualizations showing real hardware & geometric components.
 - Synchronized **Hindi neural voiceover** (`audio/*.mp3`) and live Hindi captions.
-- Complete exam-ready bilingual answers, matrices, algorithms, comparison tables, and worked numericals.
+- **Real-Life Examples**, simple Hindi explanations, full-marks exam points, solved numericals, matrices, and comparison tables.
 - Static-site ready (`index.html` + `styles.css` + `js/` + `data/` + `audio/`) for instant deployment on **Vercel**.

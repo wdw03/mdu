@@ -1,9 +1,16 @@
-// Video Classroom Player Controller (Synced Canvas + Hindi Audio + 3D Orbit + Export)
+// Video Classroom Player Controller (Synced Canvas + Hindi Audio + 3D Orbit + Paper Switcher + Export)
 (function () {
-  const questions = window.EXAM_QUESTIONS || [];
+  const PAPERS = {
+    "2022": window.EXAM_QUESTIONS_2022 || [],
+    "2025": window.EXAM_QUESTIONS || [],
+  };
+  let activePaper = PAPERS["2022"].length ? "2022" : "2025";
+  let questions = PAPERS[activePaper];
+
   const canvas = document.getElementById("videoCanvas");
   const ctx = canvas.getContext("2d");
   const audio = document.getElementById("voiceAudio");
+  const paperTabs = document.querySelectorAll(".paper-tab");
 
   const playlistEl = document.getElementById("playlist");
   const searchInput = document.getElementById("searchInput");
@@ -387,12 +394,25 @@
     }
   });
 
+  // Paper Switcher
+  function switchPaper(year) {
+    if (!PAPERS[year] || !PAPERS[year].length) return;
+    activePaper = year;
+    questions = PAPERS[year];
+    paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === year));
+    searchInput.value = "";
+    renderPlaylist("");
+    selectQuestion(0, false);
+  }
+  paperTabs.forEach((btn) => btn.addEventListener("click", () => switchPaper(btn.dataset.paper)));
+
   // Boot
+  paperTabs.forEach((b) => b.classList.toggle("active", b.dataset.paper === activePaper));
   if (questions.length > 0) {
     renderPlaylist();
     selectQuestion(0, false);
     requestAnimationFrame(renderFrame);
   } else {
-    qTitleEl.textContent = "data/questions.js not loaded yet — run generate_audio_and_data.py";
+    qTitleEl.textContent = "Question data not loaded yet — run audio generator";
   }
 })();

@@ -13,9 +13,13 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <span class="brand-badge">MDU • PAPER 97678 • DEC 2025</span>
+        <span class="brand-badge" id="paperBadge">MDU • PAPER 97678 • DEC 2022 &amp; 2025</span>
         <h1>Computer Graphics (BCA-302)</h1>
-        <p>All 23 Questions • 3D Animated Videos + Hindi Audio + Exam Answers</p>
+        <p>47 Questions • 3D Animated Videos + Hindi Audio + Exam Answers</p>
+      </div>
+      <div class="paper-tabs">
+        <button class="paper-tab" data-paper="2025">Dec 2025 (23 Qs)</button>
+        <button class="paper-tab active" data-paper="2022">Dec 2022 (24 Qs)</button>
       </div>
       <div class="search-wrap">
         <input id="searchInput" type="text" placeholder="Search question, topic, CRT, Bezier..." />
@@ -98,9 +102,11 @@
   <audio id="voiceAudio" preload="auto" crossorigin="anonymous"></audio>
 
   <script src="data/questions.js"></script>
+  <script src="data/questions_2022.js"></script>
   <script src="js/renderer3d.js"></script>
   <script src="js/scenes_part1.js"></script>
   <script src="js/scenes_part2.js"></script>
+  <script src="js/scenes_2022.js"></script>
   <script src="js/player.js"></script>
 </body>
 </html>
