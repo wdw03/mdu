@@ -232,7 +232,7 @@
       if (sceneFn) {
         sceneFn(ctx, tVisual, segIdx, segP, lab);
       }
-      window.R3D.drawVideoHud(ctx, q, segIdx, segP, tVisual);
+      window.R3D.drawVideoHud(ctx, q, segIdx, segP, tVisual, !audio.paused);
     }
 
     updateUIProgress();

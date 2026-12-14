@@ -390,21 +390,37 @@
       ctx.lineTo(cell.x + cw - 10, cy + 8);
       ctx.stroke();
 
-      // Glowing Neon-Xenon UV Plasma Discharge Orb
+      // Glowing Neon-Xenon UV Plasma Discharge Orb + Expanding UV Wavefront + Electric Spark
       const pulse = 0.65 + 0.35 * Math.sin(t * 5 + idx * 1.4);
       const px = cell.x + cw / 2, py = cy + ch * 0.45;
-      const g = ctx.createRadialGradient(px, py, 8, px, py, 72 * pulse);
-      g.addColorStop(0, "rgba(216, 180, 254, 0.95)");
-      g.addColorStop(0.5, "rgba(168, 85, 247, 0.45)");
+      const g = ctx.createRadialGradient(px, py, 8, px, py, 76 * pulse);
+      g.addColorStop(0, "rgba(216, 180, 254, 0.98)");
+      g.addColorStop(0.5, "rgba(168, 85, 247, 0.48)");
       g.addColorStop(1, "rgba(168, 85, 247, 0)");
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(px, py, 72 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 76 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      // Expanding UV Photon Ring
+      const ringR = 16 + ((t * 48 + idx * 18) % 68);
+      ctx.save();
+      ctx.strokeStyle = `rgba(232, 121, 249, ${1 - ringR / 84})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(px, py, ringR, 0, Math.PI * 2); ctx.stroke();
+      // Electric discharge spark line
+      ctx.strokeStyle = "#f0abfc"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(px, cy + 4);
+      ctx.lineTo(px + Math.sin(t * 17 + idx) * 14, py - 15);
+      ctx.lineTo(px - Math.cos(t * 13 + idx) * 12, py + 15);
+      ctx.lineTo(px, cy + ch - 10);
+      ctx.stroke();
+      ctx.restore();
 
       // UV Photon arrows hitting phosphor
       drawArrow(ctx, px - 22, py, cell.x + 22, py + 28, "#e879f9", 2, 7);
       drawArrow(ctx, px + 22, py, cell.x + cw - 22, py + 28, "#e879f9", 2, 7);
       // Visible colored light emerging upward!
-      drawArrow(ctx, px, cy + 45, px, by - 25, cell.col, 4, 11);
+      drawArrow(ctx, px, cy + 45, px, by - 25, cell.col, 4.5, 11);
 
       ctx.font = "700 14px 'Inter', sans-serif"; ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center";
       ctx.fillText("Ne + Xe Plasma → UV", px, py + 4);
@@ -530,6 +546,10 @@
       }
       ctx.stroke();
     }
+    const uBead = (t * 0.35) % 1;
+    ctx.strokeStyle = "#ffffff"; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(gx + uBead * gw, gy); ctx.lineTo(gx + uBead * gw, gy + gh); ctx.stroke();
+    ctx.setLineDash([]);
   };
   SCENES.d22_q7b = global.VIDEO_SCENES.q7b;
   SCENES.d22_q8a = function (ctx, t, segIdx, segP, lab) {
@@ -584,8 +604,8 @@
     ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.restore();
 
-    renderMesh3D(ctx, houseMesh, { cx, cy, fov: 450, camDist: 5.8, rx, ry, scale: 0.75, translate: origPos, baseColor: [74, 222, 128] });
-    renderMesh3D(ctx, reflHouse, { cx, cy, fov: 450, camDist: 5.8, rx, ry, scale: 0.75, translate: reflPos, baseColor: [244, 114, 182], backfaceCull: false });
+    renderMesh3D(ctx, houseMesh, { cx, cy, fov: 450, camDist: 5.8, rx, ry, scale: 0.75, translate: origPos, baseColor: [74, 222, 128], wireOverlay: true, showShadow: true });
+    renderMesh3D(ctx, reflHouse, { cx, cy, fov: 450, camDist: 5.8, rx, ry, scale: 0.75, translate: reflPos, baseColor: [244, 114, 182], backfaceCull: false, wireOverlay: true, showShadow: true });
 
     const planeNames = ["YZ-Plane (x → -x)", "XZ-Plane (y → -y)", "XY-Plane (z → -z)"];
     drawLabelBadge(ctx, 130, 565, `Green = Original  •  Blue Glass = ${planeNames[planeIdx]}  •  Pink = Mirror Image`, "#38bdf8");

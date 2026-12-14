@@ -2,13 +2,16 @@
 (function (global) {
   const {
     V3, project3D, renderMesh3D, makeCubeMesh, makeSphereMesh, makeTorusMesh,
-    makeCylinderMesh, makeHouse3DMesh, roundRect, drawLabelBadge, drawArrow,
+    makeCylinderMesh, makeHouse3DMesh, makeCar3DMesh, makeGear3DMesh,
+    roundRect, drawLabelBadge, drawArrow, drawPaintBucket,
     drawCRTCrossSection, drawMonitor, drawPixelGrid, drawMatrix, drawVirtualCamera,
   } = global.R3D;
 
   const SCENES = global.VIDEO_SCENES = global.VIDEO_SCENES || {};
 
   const houseMesh = makeHouse3DMesh();
+  const carMesh = makeCar3DMesh();
+  const gearMesh = makeGear3DMesh(10);
   const sphereMesh = makeSphereMesh(0.95, 0.95, 0.95, 14, 20);
   const ellipMesh = makeSphereMesh(1.25, 0.72, 0.85, 14, 20);
   const torusMesh = makeTorusMesh(0.85, 0.34, 22, 14);
@@ -129,18 +132,26 @@
     ctx.strokeStyle = stages[active].col;
     ctx.lineWidth = 2;
     ctx.stroke();
+    // Glowing animated tracer point moving along Hermite Curve
+    const uBead = (t * 0.35) % 1;
+    const u2 = uBead * uBead, u3 = u2 * uBead;
+    const bx = (2 * u3 - 3 * u2 + 1) * P1[0] + (-2 * u3 + 3 * u2) * P4[0] + (u3 - 2 * u2 + uBead) * R1[0] + (u3 - u2) * R4[0];
+    const by = (2 * u3 - 3 * u2 + 1) * P1[1] + (-2 * u3 + 3 * u2) * P4[1] + (u3 - 2 * u2 + uBead) * R1[1] + (u3 - u2) * R4[1];
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     if (active <= 1) {
       // Modeling -> World
-      renderMesh3D(ctx, houseMesh, {
+      renderMesh3D(ctx, carMesh, {
         cx: 310, cy: 430, fov: 460, camDist: 5,
-        rx: 0.3, ry: t * 0.8 + lab.yaw, scale: 1.1, baseColor: [56, 189, 248],
+        rx: 0.3, ry: t * 0.8 + lab.yaw, scale: 1.0, baseColor: [56, 189, 248],
+        wireOverlay: true, showShadow: true,
       });
       if (active === 1) {
         renderMesh3D(ctx, sphereMesh, {
           cx: 560, cy: 410, fov: 460, camDist: 5,
-          rx: 0.2, ry: t * 0.6, scale: 0.65, baseColor: [74, 222, 128],
+          rx: 0.2, ry: t * 0.6, scale: 0.65, baseColor: [74, 222, 128], showShadow: true,
         });
       }
       drawLabelBadge(ctx, 110, 255, active === 0 ? "Object designed in its own Local Axes" : "Multiple objects placed in World Space", stages[active].col);
@@ -155,16 +166,17 @@
       ctx.moveTo(190, 430); ctx.lineTo(660, 580);
       ctx.stroke();
       ctx.restore();
-      renderMesh3D(ctx, houseMesh, {
+      renderMesh3D(ctx, carMesh, {
         cx: 520, cy: 430, fov: 460, camDist: 5.2,
-        rx: 0.25, ry: t * 0.7 + lab.yaw, scale: 1.0, baseColor: [192, 132, 252],
+        rx: 0.25, ry: t * 0.7 + lab.yaw, scale: 0.95, baseColor: [192, 132, 252],
+        wireOverlay: true, showShadow: true,
       });
       drawLabelBadge(ctx, 110, 255, active === 2 ? "Aligning scene to Camera Axes (u, v, n)" : "Clipping & 3D → 2D Projection Plane", stages[active].col);
     } else {
       drawMonitor(ctx, 210, 258, 390, 290, "Final 2D Viewport Output", (sx, sy, sw, sh) => {
-        renderMesh3D(ctx, houseMesh, {
+        renderMesh3D(ctx, carMesh, {
           cx: sx + sw / 2, cy: sy + sh / 2 + 12, fov: 380, camDist: 4.6,
-          rx: 0.28, ry: t * 0.8 + lab.yaw, scale: 1.0, baseColor: [52, 211, 153],
+          rx: 0.28, ry: t * 0.8 + lab.yaw, scale: 0.95, baseColor: [52, 211, 153], wireOverlay: true,
         });
       });
     }
@@ -220,7 +232,8 @@
         ry: t * 0.9 + i + lab.yaw,
         scale: active ? 1.05 : 0.9,
         baseColor: s.col,
-        wireframe: false,
+        wireOverlay: true,
+        showShadow: true,
       });
 
       ctx.font = "700 18px 'Inter', sans-serif";
@@ -488,6 +501,13 @@
       if (u === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
+    // Glowing animated tracer point moving along Hermite Curve
+    const uBead = (t * 0.35) % 1;
+    const u2 = uBead * uBead, u3 = u2 * uBead;
+    const bx = (2 * u3 - 3 * u2 + 1) * P1[0] + (-2 * u3 + 3 * u2) * P4[0] + (u3 - 2 * u2 + uBead) * R1[0] + (u3 - u2) * R4[0];
+    const by = (2 * u3 - 3 * u2 + 1) * P1[1] + (-2 * u3 + 3 * u2) * P4[1] + (u3 - 2 * u2 + uBead) * R1[1] + (u3 - u2) * R4[1];
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     // Endpoints
@@ -579,12 +599,12 @@
     } else {
       // 6 Animated Application Windows
       const apps = [
-        { name: "CAD / CAM", col: "#38bdf8", mesh: houseMesh },
-        { name: "3D Gaming & VFX", col: "#f472b6", mesh: torusMesh },
+        { name: "CAD / CAM (3D Gear)", col: "#38bdf8", mesh: gearMesh },
+        { name: "3D Gaming & VFX", col: "#f472b6", mesh: carMesh },
         { name: "Medical 3D Scan", col: "#4ade80", mesh: sphereMesh },
         { name: "Flight Simulators", col: "#facc15", mesh: cylMesh },
         { name: "Data Charts & GIS", col: "#a855f7", mesh: ellipMesh },
-        { name: "GUI & VR Headsets", col: "#fb923c", mesh: makeCubeMesh(1.1, 1.1, 1.1) },
+        { name: "GUI & VR Headsets", col: "#fb923c", mesh: torusMesh },
       ];
       apps.forEach((a, i) => {
         const colIdx = i % 3, rowIdx = Math.floor(i / 3);
@@ -601,6 +621,7 @@
           rx: 0.4, ry: t * 0.9 + i, scale: 0.72,
           baseColor: i === 0 ? [56, 189, 248] : i === 1 ? [244, 114, 182] : i === 2 ? [74, 222, 128] : i === 3 ? [250, 204, 21] : i === 4 ? [168, 85, 247] : [251, 146, 60],
           wireframe: i === 0,
+          wireOverlay: i !== 0,
           wireColor: "#38bdf8",
         });
         drawLabelBadge(ctx, cx - 95, cy - 102, a.name, a.col);
@@ -702,9 +723,10 @@
       return null;
     });
 
-    // Seed highlight
+    // Seed highlight + Animated Paint Bucket pouring droplets!
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
     ctx.strokeRect(gx + seed[0] * cell + 3, gy + seed[1] * cell + 3, cell - 6, cell - 6);
+    drawPaintBucket(ctx, gx + seed[0] * cell + 42, gy + seed[1] * cell - 26, t, isFlood ? "#f472b6" : "#38bdf8");
     drawLabelBadge(ctx, gx + 120, gy + rows * cell + 18, isFlood ? "Flood Fill: Replaces oldColor regardless of multi-color border" : "Boundary Fill: Stops when pixel == boundaryColor (Yellow)", isFlood ? "#f472b6" : "#38bdf8");
 
     // Right panel: 4-Connected vs 8-Connected Neighborhood Diagram
@@ -775,6 +797,10 @@
         syms.forEach(([sx, sy], k) => {
           ctx.fillStyle = k === 0 ? "#facc15" : "rgba(56, 189, 248, 0.72)";
           ctx.fillRect(cx + sx * cell - cell / 2 + 1, cy - sy * cell - cell / 2 + 1, cell - 2, cell - 2);
+          if (i === Math.min(count, oct1.length) - 1 && k === 0) {
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+            ctx.strokeRect(cx + sx * cell - cell / 2 - 2, cy - sy * cell - cell / 2 - 2, cell + 4, cell + 4);
+          }
         });
       }
       ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2;

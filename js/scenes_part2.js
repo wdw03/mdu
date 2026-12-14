@@ -335,7 +335,7 @@
       renderMesh3D(ctx, p.mesh, {
         cx: p.cx, cy: 345, fov: 440, camDist: 4.4,
         rx: 0.25, ry: t * 0.5 + lab.yaw, scale: 1.25,
-        baseColor: p.col, flat: p.flat, specular: p.spec, shininess: 36, lightDir,
+        baseColor: p.col, flat: p.flat, specular: p.spec, shininess: 36, lightDir, showShadow: true,
       });
 
       ctx.font = "700 19px 'Inter', sans-serif"; ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center";
@@ -448,14 +448,27 @@
     renderMesh3D(ctx, smoothSphere, {
       cx: scx, cy: scy, fov: 460, camDist: 4.5,
       rx: 0.2, ry: t * 0.3, scale: 1.45,
-      baseColor: [56, 189, 248], specular: 0.9, shininess: 40, lightDir,
+      baseColor: [56, 189, 248], specular: 0.9, shininess: 40, lightDir, showShadow: true,
     });
 
     // Eye / Viewer on right
     drawVirtualCamera(ctx, 735, 225, Math.PI * 0.82, "Eye (View V)");
 
-    // Vectors N, L, R, V from sphere surface point
+    // Vectors N, L, R, V from sphere surface point + Flying Light Photons!
     const surf = [scx, scy - 105];
+    for (let i = 0; i < 3; i++) {
+      const u = (t * 0.9 + i * 0.33) % 1;
+      // Photon traveling Light -> Surface -> Reflected R
+      if (u < 0.5) {
+        const k = u * 2;
+        const px = lx + (surf[0] - lx) * k, py = ly + (surf[1] - ly) * k;
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const k = (u - 0.5) * 2;
+        const px = surf[0] + 155 * k, py = surf[1] - 90 * k;
+        ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     drawArrow(ctx, surf[0], surf[1], surf[0], surf[1] - 115, "#4ade80", 3, 9);
     drawLabelBadge(ctx, surf[0] - 25, surf[1] - 148, "Normal N", "#4ade80");
 
