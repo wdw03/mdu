@@ -2,6 +2,7 @@
 (function () {
   const SUBJECT_PAPERS = {
     ise: [
+      { key: "ise30m", label: "30-Min Full (6)", data: window.EXAM_ISE_30M || [], badge: "OEL-709 • 30-MIN MASTERCLASS • VOICE SYNC", title: "Industrial Safety Eng. (OEL-709)" },
       { key: "ise709", label: "Units 1–5 (21)", data: window.EXAM_ISE_OEL709 || [], badge: "OEL-709 • 75+25 MARKS • FULL SYLLABUS", title: "Industrial Safety Eng. (OEL-709)" },
     ],
     chem: [
@@ -18,7 +19,7 @@
     ],
   };
   let activeSubject = "ise";
-  let activePaper = "ise709";
+  let activePaper = "ise30m";
   let questions = (SUBJECT_PAPERS.ise[0].data.length ? SUBJECT_PAPERS.ise[0].data : SUBJECT_PAPERS.chem[0].data);
 
   const canvas = document.getElementById("videoCanvas");
@@ -243,12 +244,15 @@
       const tVisual = audio.paused ? idleAnimTime : tAudio;
 
       window.R3D.drawStudioBg(ctx, 1280, 720, tVisual);
-      const sceneFn = window.VIDEO_SCENES && (window.VIDEO_SCENES[q.scene] || window.VIDEO_SCENES[q.id]);
+      const seg = (q.segments && q.segments[segIdx]) || null;
+      const sub = (q.subtitles || []).find((s) => tAudio >= s.start && tAudio <= s.end) || null;
+      const sceneKey = (seg && seg.sceneKey) || q.scene || q.id;
+      const sceneFn = window.VIDEO_SCENES && (window.VIDEO_SCENES[sceneKey] || window.VIDEO_SCENES[q.scene] || window.VIDEO_SCENES[q.id]);
       if (sceneFn) {
         try {
-          sceneFn(ctx, tVisual, segIdx, segP, lab);
+          sceneFn(ctx, tVisual, segIdx, segP, { ...lab, seg, sub, tAudio });
         } catch (err) {
-          console.error("Scene render error for", q.id, err);
+          console.error("Scene render error for", q.id, sceneKey, err);
         }
       }
       window.R3D.drawVideoHud(ctx, q, segIdx, segP, tVisual, !audio.paused);
