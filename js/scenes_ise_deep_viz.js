@@ -232,20 +232,26 @@
     ctx.fillText(seg.title, 30, 110, 1215);
     ctx.restore();
 
-    // 3. Right Side Synchronized Key Pillars Stack (x: 780..1248, y: 124..512)
+    // 3. Right Side Synchronized Key Pillars Stack with REAL Study Details (x: 780..1248, y: 124..512)
     const objs = seg.objects || [];
+    const details = seg.objDetails || [];
     for (let i = 0; i < objs.length && i < 4; i++) {
       const oy = 124 + i * 98;
       const hot = i === activeObj;
-      panel(ctx, 780, oy, 468, 86, `${hot ? "🔊 " : "✓ "}STEP ${i + 1}: ${objs[i]}`, hot ? col : "rgba(148,163,184,0.45)", hot);
+      panel(ctx, 780, oy, 468, 86, `${hot ? "🔊 " : i < activeObj ? "✓ " : "• "}${objs[i]}`, hot ? col : "rgba(148,163,184,0.45)", hot);
       ctx.save();
-      ctx.fillStyle = hot ? "#f8fafc" : "#94a3b8";
-      ctx.font = "13px Segoe UI";
-      ctx.fillText(hot ? "▶ Currently animated & explained on stage" : (i < activeObj ? "✓ Covered in audio narration" : "⏳ Upcoming in this segment"), 796, oy + 56, 435);
-      // Progress fill inside card
-      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(796, oy + 68, 435, 5);
+      const note = details[i] || (hot ? "Explained live on stage right now" : seg.title);
+      ctx.fillStyle = hot ? "#f8fafc" : "#cbd5e1";
+      ctx.font = "12.5px Segoe UI";
+      const mid = Math.min(note.length, 46);
+      const splitAt = note.length > 46 ? (note.lastIndexOf(" ", 48) > 20 ? note.lastIndexOf(" ", 48) : 46) : note.length;
+      const l1 = note.slice(0, splitAt).trim();
+      const l2 = note.slice(splitAt).trim();
+      ctx.fillText(l1, 796, oy + 46, 435);
+      if (l2) ctx.fillText(l2, 796, oy + 63, 435);
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(796, oy + 73, 435, 4);
       ctx.fillStyle = hot ? col : i < activeObj ? "#22c55e" : "#334155";
-      ctx.fillRect(796, oy + 68, hot ? 435 * ((t * 0.45) % 1) : i < activeObj ? 435 : 40, 5);
+      ctx.fillRect(796, oy + 73, hot ? 435 * ((t * 0.45) % 1) : i < activeObj ? 435 : 40, 4);
       ctx.restore();
     }
 
@@ -271,73 +277,107 @@
     return { seg, activeObj, col, sub, t };
   }
 
+  // Floating Real-Time Spoken Keyword Visual Badge inside Stage top-right
+  function drawSpokenBadge(ctx, t, st) {
+    const trigs = (st.seg && st.seg.triggers) || [];
+    const spoken = (st.sub && st.sub.text ? st.sub.text : "").toLowerCase();
+    let hit = null;
+    if (spoken && trigs.length) {
+      for (const tr of trigs) {
+        if ((tr[3] || []).some((kw) => spoken.includes(kw))) { hit = tr; break; }
+      }
+    }
+    if (!hit && trigs.length) hit = trigs[Math.floor(t * 0.35) % trigs.length];
+    if (!hit) return;
+    const bounce = 1 + 0.05 * Math.sin(t * 8);
+    ctx.save();
+    ctx.translate(632, 198); ctx.scale(bounce, bounce);
+    ctx.fillStyle = "rgba(15,23,42,0.94)"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
+    ctx.shadowColor = "#fde047"; ctx.shadowBlur = 14;
+    R3D.roundRect(ctx, -104, -28, 208, 56, 12); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.font = "24px Segoe UI"; ctx.fillText(hit[1], -90, 9);
+    ctx.fillStyle = "#fde047"; ctx.font = "bold 11px Segoe UI"; ctx.fillText("VOICE VISUAL", -54, -7);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 13px Segoe UI"; ctx.fillText(hit[2], -54, 14, 146);
+    ctx.restore();
+  }
+
   // =========================================================================
   // BESPOKE ANIMATED STAGE VISUALIZERS 1..8 (x: 28..756, y: 124..510)
   // =========================================================================
   const VIZ = {};
 
   VIZ.factory_evol = function (ctx, t, st) {
-    panel(ctx, 28, 124, 728, 386, "🏭 Live Industrial Factory Transformation: Unguarded → Smart PtD", st.col, true);
-    // Moving conveyor belt
+    const key = (st.seg && st.seg.sceneKey) || "";
+    const isCarPtD = key === "d_u1_05";
+    panel(ctx, 28, 124, 728, 386, isCarPtD ? "🚗 Modern PtD — Built-In Airbags, ABS Sensors & Laser Curtains" : "🏭 Live Factory Transformation: Exposed Belts → Sensors & Guards", st.col, true);
     ctx.save();
-    ctx.fillStyle = "#1e293b"; R3D.roundRect(ctx, 56, 390, 670, 32, 12); ctx.fill();
+    ctx.fillStyle = "#1e293b"; R3D.roundRect(ctx, 56, 392, 670, 30, 12); ctx.fill();
     for (let r = 0; r < 11; r++) {
       const rx = 74 + ((r * 62 + t * 55) % 635);
       ctx.fillStyle = st.activeObj >= 2 ? "#22c55e" : "#f59e0b";
-      ctx.beginPath(); ctx.arc(rx, 406, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(rx, 407, 7, 0, Math.PI * 2); ctx.fill();
     }
-    // Left: 3D Interlocking Gears
-    const gCol = st.activeObj === 0 ? "#ef4444" : "#38bdf8";
-    R3D.renderMesh3D(ctx, R3D.makeGear3DMesh(9, 46, 30, 16, gCol), 185, 295, 1.35, t * 2.1, 0.25, 0, 200);
-    R3D.renderMesh3D(ctx, R3D.makeGear3DMesh(9, 40, 24, 15, "#f59e0b"), 315, 295, 1.35, -t * 2.1, -0.25, 0, 200);
-    // Laser Light Curtain lines on right side of conveyor
+    if (isCarPtD) {
+      R3D.renderMesh3D(ctx, R3D.makeCar3DMesh("#38bdf8"), 235, 315, 2.35, t * 0.75, 0.25, 0, 260);
+      ctx.fillStyle = "rgba(34,197,94,0.28)"; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(235, 315, 82 + Math.sin(t * 5) * 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#4ade80"; ctx.font = "bold 13px Segoe UI"; ctx.fillText("PtD SAFETY BUBBLE + ABS", 150, 206);
+    } else {
+      const gCol = st.activeObj === 0 ? "#ef4444" : "#38bdf8";
+      R3D.renderMesh3D(ctx, R3D.makeGear3DMesh(9, 44, 28, 15, gCol), 165, 295, 1.3, t * 2.1, 0.25, 0, 200);
+      R3D.renderMesh3D(ctx, R3D.makeGear3DMesh(9, 38, 22, 14, "#f59e0b"), 285, 295, 1.3, -t * 2.1, -0.25, 0, 200);
+    }
     for (let b = 0; b < 5; b++) {
       ctx.strokeStyle = Math.sin(t * 8 + b) > 0 ? "#22c55e" : "#38bdf8";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(475, 215 + b * 32); ctx.lineTo(610, 215 + b * 32); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(420, 225 + b * 30); ctx.lineTo(545, 225 + b * 30); ctx.stroke();
     }
-    ctx.fillStyle = "#4ade80"; ctx.font = "bold 13px Segoe UI";
-    ctx.fillText("PtD LASER CURTAIN", 482, 204);
-    // Worker with E-Stop pulsing
-    drawWorker(ctx, 670, 388, 1.25, st.activeObj >= 2 ? "raise" : "idle", st.activeObj >= 1 ? "#22c55e" : "none", "#0284c7");
-    // Blinking beacon
-    ctx.fillStyle = st.activeObj === 0 ? "#ef4444" : "#22c55e";
-    ctx.beginPath(); ctx.arc(705, 185, 14 + Math.sin(t * 7) * 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 14px Segoe UI";
-    ctx.fillText(st.seg.objects[st.activeObj] || "", 60, 472, 660);
+    ctx.fillStyle = "#4ade80"; ctx.font = "bold 12px Segoe UI"; ctx.fillText("LASER CURTAIN", 435, 210);
+    drawWorker(ctx, 640, 390, 1.22, st.activeObj >= 2 ? "raise" : "idle", st.activeObj >= 1 ? "#22c55e" : "none", "#0284c7");
+    ctx.fillStyle = st.col; ctx.font = "bold 15px Segoe UI";
+    ctx.fillText(`▶ ${st.seg.objects[st.activeObj] || ""}`, 58, 474, 670);
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
   VIZ.policy_law = function (ctx, t, st) {
-    panel(ctx, 28, 124, 728, 386, "📜 Statutory Law & Safety Charter Animator (Factories Act 1948)", st.col, true);
+    const key = (st.seg && st.seg.sceneKey) || "";
+    const isBhopal = key === "d_u1_07" || key === "d_u5_21";
+    panel(ctx, 28, 124, 728, 386, isBhopal ? "☣️ Chemical Disaster Lesson → Bhopal 1984 / Ch IV-A Legal Shield" : "📜 Statutory Charter, Factories Act Sections & Compliance Animator", st.col, true);
     ctx.save();
-    // Glowing Law Scroll / Signed Charter
-    ctx.fillStyle = "#f8fafc"; R3D.roundRect(ctx, 64, 174, 340, 305, 12); ctx.fill();
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 18px Segoe UI";
-    ctx.fillText("STATUTORY CHARTER", 88, 212);
-    ctx.fillStyle = "#334155"; ctx.font = "13.5px Segoe UI";
-    const lines = [
-      "✓ Occupier Duty (Sec 7A)",
-      "✓ Health Sec 11–20 (14.2m³)",
-      "✓ Safety Sec 21–41 & Ch IV-A",
-      "✓ Disclosure Policy (Sec 41B)",
-      "✓ 50:50 Committee (Sec 41G)",
-    ];
-    lines.forEach((ln, idx) => ctx.fillText(ln, 88, 248 + idx * 30));
-    // Animated signing stroke
-    const prog = (t * 0.4) % 1;
-    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(96, 432);
-    ctx.bezierCurveTo(140, 405, 180, 452, 96 + prog * 170, 422); ctx.stroke();
-
-    // Animated Golden Seal Stamp + Law Scale on Right
-    const scaleY = 300 + Math.sin(t * 3) * 8;
-    ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(570, scaleY, 64, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#080f1e"; ctx.font = "bold 18px Segoe UI";
-    ctx.fillText("FACTORIES", 522, scaleY - 6);
-    ctx.fillText("ACT 1948", 528, scaleY + 18);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 15px Segoe UI";
-    ctx.fillText(st.seg.objects[st.activeObj] || "", 440, 445, 295);
+    if (isBhopal) {
+      // Animated pressurized chemical tank + drifting gas cloud + 1987 Law Shield
+      ctx.fillStyle = "#334155"; R3D.roundRect(ctx, 88, 240, 165, 165, 36); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 16px Segoe UI"; ctx.fillText("MIC / GAS", 128, 325);
+      for (let g = 0; g < 6; g++) {
+        const gx = 260 + ((t * 55 + g * 28) % 150);
+        const gy = 250 + Math.sin(t * 3 + g) * 28;
+        ctx.fillStyle = "rgba(34,197,94,0.38)";
+        ctx.beginPath(); ctx.arc(gx, gy, 24 + (g % 3) * 7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(440, 185); ctx.lineTo(440, 445); ctx.stroke();
+      ctx.fillStyle = "#38bdf8"; ctx.font = "bold 14px Segoe UI";
+      ctx.fillText("1987 CH IV-A LAW SHIELD", 460, 290);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "13px Segoe UI";
+      ctx.fillText("• Sec 41A Site Appraisal", 460, 322);
+      ctx.fillText("• Sec 41B MSDS & Emergency Plan", 460, 348);
+      ctx.fillText("• Sec 41G 50:50 Committee", 460, 374);
+    } else {
+      ctx.fillStyle = "#f8fafc"; R3D.roundRect(ctx, 64, 174, 340, 305, 12); ctx.fill();
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 17px Segoe UI"; ctx.fillText("FACTORIES ACT & POLICY", 86, 210);
+      ctx.fillStyle = "#334155"; ctx.font = "13px Segoe UI";
+      (st.seg.objects || []).slice(0, 4).forEach((ln, idx) => ctx.fillText(`✓ ${ln}`, 84, 248 + idx * 36, 300));
+      const prog = (t * 0.45) % 1;
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(96, 434); ctx.bezierCurveTo(140, 405, 180, 452, 96 + prog * 170, 422); ctx.stroke();
+      const scaleY = 335 + Math.sin(t * 3) * 8;
+      ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(570, scaleY, 58, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#080f1e"; ctx.font = "bold 16px Segoe UI";
+      ctx.fillText("LAW & ISO", 528, scaleY - 4); ctx.fillText(st.seg.badge || "1948", 542, scaleY + 18);
+    }
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -376,6 +416,7 @@
     ctx.fillStyle = "#080f1e"; ctx.font = "bold 13px Segoe UI";
     ctx.fillText("50% WORKERS", -180, -15); ctx.fillText("50% MGMT", 85, -15);
     ctx.restore();
+    drawSpokenBadge(ctx, t, st);
   };
 
   VIZ.roi_iceberg = function (ctx, t, st) {
@@ -413,6 +454,7 @@
     ctx.fillText("• Stops 4x–50x losses", 505, 325);
     ctx.fillText("• Protects Near-Misses", 505, 355);
     ctx.fillText("• Protects CapEx/OpEx", 505, 385);
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -449,6 +491,7 @@
     const bx = 115 + u * 580;
     const by = 205 + 207 * Math.pow(u, 1.3);
     ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -482,6 +525,7 @@
     R3D.roundRect(ctx, 250, 304, 280, 36, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#4ade80"; ctx.font = "bold 15px Consolas, monospace";
     ctx.fillText(`SAFE DAYS SCORE: ${days} ✓`, 284, 327);
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -515,6 +559,7 @@
     ctx.fillText("Ex: 500×300×8 = 12L Hrs", 475, 385);
     ctx.fillText("6 LTI → AFR = 5.0 ✓", 475, 415);
     ctx.fillText("180d → SR = 150.0 ✓", 475, 445);
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -549,8 +594,9 @@
     ctx.fillStyle = saved ? "#4ade80" : "#f87171";
     ctx.font = "bold 16px Segoe UI";
     ctx.fillText(saved ? "🛡️ Domino #3 Removed → Accident & Injury STOPPED!" : "💥 Domino Chain Reaction Falling!", 135, 488);
+    drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
-  window.ISE_VIZ = { clamp, panel, drawWorker, drawFlame, renderFrameShell, VIZ };
+  window.ISE_VIZ = { clamp, panel, drawWorker, drawFlame, renderFrameShell, drawSpokenBadge, VIZ };
 })();

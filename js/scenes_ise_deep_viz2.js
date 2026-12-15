@@ -33,6 +33,7 @@
     ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(mx, 325, 24, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mx + 17, 342); ctx.lineTo(mx + 34, 362); ctx.stroke();
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -73,6 +74,7 @@
     ctx.fillStyle = "rgba(56,189,248,0.55)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(575, 435 - hoodLift, 42, Math.PI, 0); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fbbf24"; ctx.fillText("4. SELF-ADJUSTING SAW GUARD", 448, 482);
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -115,6 +117,7 @@
     // Flashback Arrestor Badge
     ctx.fillStyle = "#22c55e"; R3D.roundRect(ctx, 440, 440, 265, 34, 8); ctx.fill();
     ctx.fillStyle = "#080f1e"; ctx.font = "bold 13px Segoe UI"; ctx.fillText("🛑 FLASHBACK ARRESTOR + SOAP TEST", 448, 462);
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -144,6 +147,7 @@
     ctx.fillStyle = "#eab308"; R3D.roundRect(ctx, 455 + drive, 385, 85, 42, 8); ctx.fill();
     ctx.fillStyle = "#94a3b8"; ctx.fillRect(540 + drive, 370, 8, 60); ctx.fillRect(548 + drive, 424, 52, 6);
     ctx.fillStyle = "#38bdf8"; ctx.fillText("4–6\" Low Forks | Crane 10-ft HV Gap", 435, 466);
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -181,6 +185,7 @@
     ctx.fillStyle = "#4ade80"; ctx.font = "bold 15px Consolas, monospace";
     ctx.fillText("STORED ENERGY: 0.0 VOLTS ✓", 442, 405);
     ctx.fillStyle = "#cbd5e1"; ctx.font = "13px Segoe UI"; ctx.fillText("Step 6 Verified Try-Start Zero", 475, 438);
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -220,6 +225,7 @@
       ctx.fillStyle = lv[1]; R3D.roundRect(ctx, lx, y, w, 46, 8); ctx.fill();
       ctx.fillStyle = "#080f1e"; ctx.font = "bold 12.5px Segoe UI"; ctx.fillText(lv[0], lx + 10, y + 28, w - 20);
     });
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
@@ -255,6 +261,7 @@
     ctx.fillStyle = "#38bdf8"; ctx.font = "bold 12px Segoe UI";
     ctx.fillText("P:PLAN", 430, 368); ctx.fillText("D:DO", 660, 368);
     ctx.fillText("A:ACT", 430, 466); ctx.fillText("C:CHECK", 648, 466);
+    IV.drawSpokenBadge(ctx, t, st);
     ctx.restore();
   };
 
