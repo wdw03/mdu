@@ -2,7 +2,8 @@
 (function () {
   const SUBJECT_PAPERS = {
     ise: [
-      { key: "ise30m", label: "30-Min Full (6)", data: window.EXAM_ISE_30M || [], badge: "OEL-709 • 30-MIN MASTERCLASS • VOICE SYNC", title: "Industrial Safety Eng. (OEL-709)" },
+      { key: "ise40m", label: "5×40m Units (5)", data: window.EXAM_ISE_40M || [], badge: "OEL-709 • 5 × 40-MIN ULTRA MASTERCLASS", title: "Industrial Safety Eng. (OEL-709)" },
+      { key: "ise30m", label: "30m Combined (6)", data: window.EXAM_ISE_30M || [], badge: "OEL-709 • 30-MIN MASTERCLASS • VOICE SYNC", title: "Industrial Safety Eng. (OEL-709)" },
       { key: "ise709", label: "Units 1–5 (21)", data: window.EXAM_ISE_OEL709 || [], badge: "OEL-709 • 75+25 MARKS • FULL SYLLABUS", title: "Industrial Safety Eng. (OEL-709)" },
     ],
     chem: [
@@ -19,7 +20,7 @@
     ],
   };
   let activeSubject = "ise";
-  let activePaper = "ise30m";
+  let activePaper = "ise40m";
   let questions = (SUBJECT_PAPERS.ise[0].data.length ? SUBJECT_PAPERS.ise[0].data : SUBJECT_PAPERS.chem[0].data);
 
   const canvas = document.getElementById("videoCanvas");
