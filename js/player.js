@@ -1,6 +1,9 @@
 // Video Classroom Player Controller (Synced Canvas + Hindi Audio + 3D Orbit + Paper Switcher + Export)
 (function () {
   const SUBJECT_PAPERS = {
+    ise: [
+      { key: "ise709", label: "Units 1–5 (21)", data: window.EXAM_ISE_OEL709 || [], badge: "OEL-709 • 75+25 MARKS • FULL SYLLABUS", title: "Industrial Safety Eng. (OEL-709)" },
+    ],
     chem: [
       { key: "c25", label: "Dec '25 (28)", data: window.EXAM_CHEM_DEC2025 || [], badge: "B.TECH CHEM • CODE C-003103 • DEC 2025", title: "Chemistry (CHU-141-V / BSC-102)" },
       { key: "c24", label: "May '24 (20)", data: window.EXAM_CHEM_MAY2024 || [], badge: "B.TECH CHEM • CODE C-007202 • MAY 2024", title: "Chemistry (BSC-102)" },
@@ -14,9 +17,9 @@
       { key: "2025", label: "Dec '25 (23)", data: window.EXAM_QUESTIONS || [], badge: "MDU BCA 5TH SEM • PAPER 97678 • DEC 2025", title: "Computer Graphics (BCA-302)" },
     ],
   };
-  let activeSubject = "chem";
-  let activePaper = "c25";
-  let questions = (SUBJECT_PAPERS.chem[0].data.length ? SUBJECT_PAPERS.chem[0].data : SUBJECT_PAPERS.java[0].data);
+  let activeSubject = "ise";
+  let activePaper = "ise709";
+  let questions = (SUBJECT_PAPERS.ise[0].data.length ? SUBJECT_PAPERS.ise[0].data : SUBJECT_PAPERS.chem[0].data);
 
   const canvas = document.getElementById("videoCanvas");
   const ctx = canvas.getContext("2d");
